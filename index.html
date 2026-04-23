@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, touch-action: none, viewport-fit=cover">
+    <title>مكعب زجاجي - النسخة النهائية المعدلة</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f0f2f5; color: #1e2f3f; touch-action: none; }
+        #top-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; padding: 6px 12px; background: rgba(255,255,255,0.75); backdrop-filter: blur(10px); border-bottom: 1px solid #c0c8d0; z-index: 30; pointer-events: auto; gap: 4px; }
+        .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .bottom-row { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .undo-btn { background: #e67e22; color: white; border: none; padding: 4px 10px; border-radius: 40px; font-size: 13px; font-weight: bold; cursor: pointer; font-family: monospace; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+        .undo-btn:hover { background: #f39c12; transform: scale(1.02); }
+        .customize-group { display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 40px; backdrop-filter: blur(4px); }
+        .customize-group input, .customize-group button { background: #1e2f3f; color: white; border: none; padding: 4px 10px; border-radius: 30px; font-size: 13px; cursor: pointer; font-family: monospace; }
+        .customize-group input { min-width: 170px; text-align: center; }
+        .customize-group input::placeholder { color: #aaa; font-size: 11px; }
+        .customize-group button { background: #e67e22; }
+        .customize-group button:hover { background: #f39c12; }
+        .help-icon { display: inline-flex; justify-content: center; align-items: center; width: 22px; height: 22px; border-radius: 50%; background: #5B9BD5; color: white; font-size: 13px; font-weight: bold; cursor: help; position: relative; font-family: monospace; }
+        .help-icon .tooltip { visibility: hidden; opacity: 0; position: absolute; top: 30px; right: 0; background: #1e2f3f; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 11px; white-space: normal; width: 220px; text-align: right; line-height: 1.5; z-index: 50; transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); pointer-events: none; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .help-icon:hover .tooltip { visibility: visible; opacity: 1; }
+        .helper-text { color: #888; font-size: 10px; text-align: center; font-family: monospace; }
+        #controls-panel { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); background: #FFD700; backdrop-filter: blur(12px); border-radius: 50px; border: 1px solid rgba(255,215,0,0.6); z-index: 25; pointer-events: auto; padding: 6px 16px; white-space: nowrap; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .btn-grid { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px; }
+        .btn { color: #1e2f3f; border: none; padding: 6px 12px; border-radius: 40px; font-size: 13px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.1); transition: all 0.1s ease; font-family: monospace; text-shadow: 0 1px 1px rgba(255,255,255,0.3); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(0,0,0,0.2), 0 6px 10px rgba(0,0,0,0.15); }
+        .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.2), 0 3px 6px rgba(0,0,0,0.1); }
+        #quick-actions .btn { padding: 12px 16px; font-size: 17px; min-width: 55px; }
+        #quick-actions .btn.small { padding: 10px 14px; font-size: 15px; min-width: 50px; }
+        .btn.reset { background: #c8e0c8; border-bottom-color: #6a8a6a; }
+        .btn.scramble { background: #e0c0c0; border-bottom-color: #a06060; }
+        .btn.solve { background: #c0e0c0; border-bottom-color: #609090; }
+        .btn.toggle-stickers { background: #9B59B6; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        #quick-actions { position: absolute; bottom: 10px; left: 5px; right: 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 15; pointer-events: none; }
+        .quick-row { display: flex; justify-content: center; gap: 2px; pointer-events: auto; flex-wrap: wrap; }
+        #quick-actions .quick-row:first-child { margin-bottom: 4px; }
+        #quick-actions .btn { pointer-events: auto; box-shadow: 0 4px 0 rgba(0,0,0,0.2), 0 5px 10px rgba(0,0,0,0.15); color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        .btn-U { background: #A9A9A9; color: #222; }
+        .btn-D { background: #FFD700; color: #333; }
+        .btn-L { background: #4169E1; }
+        .btn-R { background: #32CD32; }
+        .btn-F { background: #FF8C00; }
+        .btn-B { background: #DC143C; }
+        @media (max-width: 600px) {
+            #quick-actions .btn { padding: 10px 12px; font-size: 15px; min-width: 45px; }
+            #quick-actions .btn.small { padding: 8px 10px; font-size: 13px; min-width: 40px; }
+            .quick-row { gap: 2px; }
+            #controls-panel { padding: 4px 8px; top: 95px; }
+            .btn-grid { gap: 4px; }
+            .btn { padding: 4px 8px; font-size: 11px; }
+            .customize-group input { min-width: 120px; font-size: 11px; }
+            .help-icon .tooltip { width: 180px; font-size: 10px; }
+        }
+    </style>
+    <script type="importmap">
+        { "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/" } }
+    </script>
+</head>
+<body>
+    <div id="top-bar">
+        <div class="top-row">
+            <button id="undoBtn" class="undo-btn">↩️ تراجع</button>
+            <div class="customize-group">
+                <input type="text" id="textsInput" placeholder="أدخل 4 كلمات بفواصل" value="فكرة،و،تطبيق،ذكي" maxlength="40">
+                <button id="applyTextsBtn">📝 تحديث</button>
+                <span class="help-icon">
+                    ؟
+                    <span class="tooltip">
+                        📌 <b>طريقة الإدخال:</b><br>
+                        • أدخل 4 كلمات مفصولة بفواصل<br>
+                        • مثال: أهلاً،بك،يا،صديقي<br>
+                        • النصوص القليلة تتكرر تلقائياً<br>
+                        • النصوص الطويلة تقطع إلى 6 أحرف<br>
+                        • يمكنك الضغط على Enter للتحديث
+                    </span>
+                </span>
+            </div>
+        </div>
+        <div class="bottom-row">
+            <span class="helper-text">💡 4 كلمات مفصولة بفواصل - حد أقصى 6 أحرف لكل كلمة - النصوص القليلة تتكرر</span>
+        </div>
+    </div>
+    <div id="controls-panel">
+        <div class="btn-grid">
+            <button class="btn reset" data-action="reset">↺ إعادة تعيين</button>
+            <button class="btn scramble" data-action="scramble">🎲 خلط</button>
+            <button class="btn solve" data-action="solve">✨ حل تلقائي</button>
+            <button class="btn toggle-stickers" id="toggleStickersBtn">👁️ إخفاء الملصقات</button>
+        </div>
+    </div>
+    <div id="quick-actions">
+        <div class="quick-row">
+            <button class="btn small btn-U" data-move="U'">U'</button>
+            <button class="btn small btn-D" data-move="D'">D'</button>
+            <button class="btn small btn-L" data-move="L'">L'</button>
+            <button class="btn small btn-R" data-move="R'">R'</button>
+            <button class="btn small btn-F" data-move="F'">F'</button>
+            <button class="btn small btn-B" data-move="B'">B'</button>
+        </div>
+        <div class="quick-row">
+            <button class="btn btn-U" data-move="U">U</button>
+            <button class="btn btn-D" data-move="D">D</button>
+            <button class="btn btn-L" data-move="L">L</button>
+            <button class="btn btn-R" data-move="R">R</button>
+            <button class="btn btn-F" data-move="F">F</button>
+            <button class="btn btn-B" data-move="B">B</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xe8ecf0);
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(5, 4, 7);
+        camera.lookAt(0, 0, 0);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = false;
+        renderer.sortObjects = true;
+        document.body.appendChild(renderer.domElement);
+        
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.rotateSpeed = 1.2;
+        controls.enableZoom = true;
+        controls.enablePan = false;
+        controls.target.set(0, 0, 0);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+        const sideLight = new THREE.DirectionalLight(0xffffff, 0.4);
+        sideLight.position.set(2, 2, 3);
+        scene.add(sideLight);
+        const fillLight = new THREE.PointLight(0xffeebb, 0.25);
+        fillLight.position.set(-1, 3, 2);
+        scene.add(fillLight);
+
+        const starsGeo = new THREE.BufferGeometry();
+        const starsPos = new Float32Array(1500 * 3);
+        for (let i = 0; i < 1500 * 3; i += 3) {
+            starsPos[i] = (Math.random() - 0.5) * 200;
+            starsPos[i+1] = (Math.random() - 0.5) * 100;
+            starsPos[i+2] = (Math.random() - 0.5) * 100 - 50;
+        }
+        starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+        const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0x8899aa, size: 0.1 }));
+        scene.add(stars);
+
+        const cubeSize = 0.98;
+        const offset = 1.0;
+        const cornerRadius = 0.18;
+        
+        const colorValues = {
+            right: 0x32CD32, left: 0x4169E1, front: 0xFF8C00, back: 0xDC143C, down: 0xFFD700, up: 0xFFF8DC
+        };
+
+        let stickersVisible = true;
+        const defaultTopTexts = ["فكرة", "و", "تطبيق", "ذكي"];
+        let currentTopTexts = [...defaultTopTexts];
+
+        function parseInputTexts(input) {
+            if (!input || input.trim() === '') return [...defaultTopTexts];
+            let parts = input.split(/[,،]+/).map(s => s.trim()).filter(s => s !== '');
+            if (parts.length === 0) return [...defaultTopTexts];
+            parts = parts.map(text => text.length > 6 ? text.substring(0, 6) : text);
+            const result = [];
+            for (let i = 0; i < 4; i++) result.push(parts[i % parts.length]);
+            return result;
+        }
+
+        function createRoundedSquareShape(size, radius) {
+            const shape = new THREE.Shape();
+            const x = -size/2, y = -size/2, w = size, h = size, r = radius;
+            shape.moveTo(x + r, y); shape.lineTo(x + w - r, y); shape.quadraticCurveTo(x + w, y, x + w, y + r);
+            shape.lineTo(x + w, y + h - r); shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            shape.lineTo(x + r, y + h); shape.quadraticCurveTo(x, y + h, x, y + h - r);
+            shape.lineTo(x, y + r); shape.quadraticCurveTo(x, y, x + r, y);
+            return shape;
+        }
+
+        function createTopTextPanel(text, size = 0.72) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 1024;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const centerX = canvas.width / 2, centerY = canvas.height / 2;
+            const boxSize = canvas.width * 0.88, borderRadius = canvas.width * 0.10;
+            ctx.beginPath();
+            const x = centerX - boxSize/2, y = centerY - boxSize/2, w = boxSize, h = boxSize, r = borderRadius;
+            ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+            ctx.fillStyle = '#FFF8DC'; ctx.fill();
+            ctx.strokeStyle = '#C8B898'; ctx.lineWidth = 5; ctx.stroke();
+            ctx.strokeStyle = '#D8C8A8'; ctx.lineWidth = 2; ctx.stroke();
+            let fontSize = canvas.width * 0.32;
+            if (text.length >= 5) fontSize = canvas.width * 0.24;
+            if (text.length >= 6) fontSize = canvas.width * 0.20;
+            ctx.font = `bold ${fontSize}px 'Poppins', 'Cairo', 'Segoe UI', 'Arial Black', sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.2)'; ctx.shadowBlur = 6; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1;
+            ctx.fillStyle = '#4A3520'; ctx.fillText(text, centerX, centerY);
+            ctx.shadowBlur = 3; ctx.fillStyle = '#3A2815'; ctx.fillText(text, centerX, centerY);
+            const texture = new THREE.CanvasTexture(canvas); texture.anisotropy = 16; texture.needsUpdate = true;
+            const geometry = new THREE.BoxGeometry(size, size, 0.015);
+            const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide });
+            return new THREE.Mesh(geometry, material);
+        }
+
+        function createInnerCubeTextPanel(text, size = 0.7) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512; canvas.height = 512;
+            const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath(); ctx.arc(canvas.width/2, canvas.height/2, canvas.width*0.35, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'; ctx.lineWidth = 3; ctx.stroke();
+            let fontSize = canvas.width * 0.28;
+            if (text.length > 8) fontSize = canvas.width * 0.22;
+            ctx.font = `bold ${fontSize}px 'Poppins', 'Cairo', 'Segoe UI', Arial`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 12;
+            ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, canvas.width/2, canvas.height/2);
+            const texture = new THREE.CanvasTexture(canvas); texture.anisotropy = 16; texture.needsUpdate = true;
+            const geometry = new RoundedBoxGeometry(size, size, 0.05, 0.08, 12);
+            const material = new THREE.MeshStandardMaterial({ map: texture, color: 0xffffff, metalness: 0.1, roughness: 0.4, transparent: true, side: THREE.DoubleSide });
+            const panel = new THREE.Mesh(geometry, material); panel.castShadow = true;
+            return panel;
+        }
+
+        function createInnerCube(innerSize = 0.85) {
+            const group = new THREE.Group();
+            const coreMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, metalness: 0.3, roughness: 0.5, transparent: true, opacity: 0.9 });
+            group.add(new THREE.Mesh(new THREE.BoxGeometry(innerSize, innerSize, innerSize), coreMat));
+            const panelSize = innerSize * 0.8, offsetVal = innerSize/2 + 0.005;
+            const positions = [
+                { pos: [ offsetVal, 0, 0], rot: [0,  Math.PI/2, 0] }, { pos: [-offsetVal, 0, 0], rot: [0, -Math.PI/2, 0] },
+                { pos: [0, 0,  offsetVal], rot: [0, 0, 0] }, { pos: [0, 0, -offsetVal], rot: [0, Math.PI, 0] },
+                { pos: [0,  offsetVal, 0], rot: [-Math.PI/2, 0, 0] }, { pos: [0, -offsetVal, 0], rot: [ Math.PI/2, 0, 0] }
+            ];
+            positions.forEach(p => {
+                const panel = createInnerCubeTextPanel("Kamal", panelSize);
+                panel.position.set(p.pos[0], p.pos[1], p.pos[2]);
+                panel.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
+                group.add(panel);
+            });
+            return group;
+        }
+
+        const cubies = [];
+        let innerCubeMesh = null;
+        let moveHistory = [];
+        let isAnimating = false, animProgress = 0, moveGroup = null, targetRotation = 0, rotationAxis = new THREE.Vector3();
+        
+        function performMove(code, record = true) {
+            if (isAnimating) return;
+            let axis, dir, layerFunc;
+            const isPrime = code.includes("'"), base = code.replace("'", "");
+            switch(base) {
+                case 'U': axis = new THREE.Vector3(0,1,0); dir = isPrime ? 1 : -1; layerFunc = (c) => c.position.y > 0.1; break;
+                case 'D': axis = new THREE.Vector3(0,1,0); dir = isPrime ? -1 : 1; layerFunc = (c) => c.position.y < -0.1; break;
+                case 'L': axis = new THREE.Vector3(1,0,0); dir = isPrime ? -1 : 1; layerFunc = (c) => c.position.x < -0.1; break;
+                case 'R': axis = new THREE.Vector3(1,0,0); dir = isPrime ? 1 : -1; layerFunc = (c) => c.position.x > 0.1; break;
+                case 'F': axis = new THREE.Vector3(0,0,1); dir = isPrime ? 1 : -1; layerFunc = (c) => c.position.z > 0.1; break;
+                case 'B': axis = new THREE.Vector3(0,0,1); dir = isPrime ? -1 : 1; layerFunc = (c) => c.position.z < -0.1; break;
+                default: return;
+            }
+            targetRotation = dir * Math.PI/2; rotationAxis = axis;
+            const affected = cubies.filter(layerFunc);
+            if (affected.length === 0) return;
+            moveGroup = new THREE.Group(); moveGroup.renderOrder = 999; scene.add(moveGroup);
+            affected.forEach(c => {
+                const p = c.position.clone(), q = c.quaternion.clone();
+                scene.remove(c); moveGroup.add(c); c.position.copy(p); c.quaternion.copy(q);
+                c.traverse(obj => { if (obj.isMesh) obj.renderOrder = 999; });
+            });
+            isAnimating = true; animProgress = 0;
+            if (record) moveHistory.push(code);
+        }
+        
+        function finalizeMove() {
+            if (!moveGroup) return;
+            moveGroup.children.slice().forEach(c => {
+                const p = c.getWorldPosition(new THREE.Vector3()), q = c.getWorldQuaternion(new THREE.Quaternion());
+                moveGroup.remove(c); scene.add(c); c.position.copy(p); c.quaternion.copy(q);
+                c.traverse(obj => { if (obj.isMesh) obj.renderOrder = 0; });
+                c.rotation.x = Math.round(c.rotation.x / (Math.PI/2)) * (Math.PI/2);
+                c.rotation.y = Math.round(c.rotation.y / (Math.PI/2)) * (Math.PI/2);
+                c.rotation.z = Math.round(c.rotation.z / (Math.PI/2)) * (Math.PI/2);
+            });
+            scene.remove(moveGroup); moveGroup = null; isAnimating = false;
+        }
+        
+        function undo() { if (isAnimating || moveHistory.length===0) return; const lastMove = moveHistory.pop(); const opposite = lastMove.includes("'") ? lastMove.replace("'","") : lastMove + "'"; performMove(opposite, false); }
+        function resetCube() {
+            if (isAnimating) { if(moveGroup){ moveGroup.children.slice().forEach(c=>{ moveGroup.remove(c); scene.add(c); c.traverse(obj=>{if(obj.isMesh) obj.renderOrder=0;}); }); scene.remove(moveGroup); moveGroup=null; } isAnimating=false; }
+            cubies.forEach(c=>{ c.position.copy(c.userData.initialPos); c.rotation.set(0,0,0); c.quaternion.identity(); c.traverse(obj=>{if(obj.isMesh) obj.renderOrder=0;}); });
+            moveHistory=[];
+        }
+        function scramble() { if(isAnimating) return; resetCube(); const moves=['U','D','L','R','F','B']; const vars=['', "'"]; let cnt=20; function next(){ if(cnt--<=0) return; performMove(moves[Math.floor(Math.random()*6)]+vars[Math.floor(Math.random()*2)], true); const interval=setInterval(()=>{ if(!isAnimating){ clearInterval(interval); next(); } },60); } next(); }
+        function solve() { if(isAnimating) return; if(moveHistory.length===0) return; const reversed=[...moveHistory].reverse().map(m=>m.includes("'")?m.replace("'",""):m+"'"); let idx=0; function next(){ if(idx>=reversed.length){ moveHistory=[]; return; } performMove(reversed[idx++], false); const interval=setInterval(()=>{ if(!isAnimating){ clearInterval(interval); next(); } },60); } next(); }
+
+        function buildOuterCube() {
+            cubies.forEach(c=>scene.remove(c)); cubies.length=0;
+            const stickerRadius = 0.15, panelThickness = 0.10, inwardOffset = -panelThickness;
+            const extrudeSettings = { steps: 1, depth: panelThickness, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelOffset: 0, bevelSegments: 3 };
+            
+            for(let x=-0.5; x<=0.5; x+=1){
+                for(let y=-0.5; y<=0.5; y+=1){
+                    for(let z=-0.5; z<=0.5; z+=1){
+                        const group=new THREE.Group();
+                        group.userData={ initialPos: new THREE.Vector3(x*offset, y*offset, z*offset), initialX: x, initialY: y, initialZ: z };
+                        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.2, clearcoat: 1, transparent: true, opacity: stickersVisible ? 0.4 : 0.25, side: THREE.DoubleSide });
+                        group.add(new THREE.Mesh(new RoundedBoxGeometry(cubeSize, cubeSize, cubeSize, cornerRadius, 16), glassMat));
+                        
+                        if (stickersVisible) {
+                            const stickerOffset = cubeSize/2 + 0.0001;
+                            const addSticker = (color, pos, rot, normal) => {
+                                const shape = createRoundedSquareShape(cubeSize*0.96, stickerRadius);
+                                const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                                const mat = new THREE.MeshPhongMaterial({ color: color, shininess: 10, emissive: color, emissiveIntensity: 0.03 });
+                                const sticker = new THREE.Mesh(geo, mat);
+                                sticker.rotation.set(rot.x, rot.y, rot.z);
+                                sticker.position.copy(pos.clone().add(normal.clone().multiplyScalar(inwardOffset)));
+                                sticker.castShadow = true; group.add(sticker); return sticker;
+                            };
+                            if(x>0.1) addSticker(colorValues.right, new THREE.Vector3(stickerOffset, 0, 0), new THREE.Vector3(0, Math.PI/2, 0), new THREE.Vector3(1,0,0));
+                            if(x<-0.1) addSticker(colorValues.left, new THREE.Vector3(-stickerOffset, 0, 0), new THREE.Vector3(0, -Math.PI/2, 0), new THREE.Vector3(-1,0,0));
+                            if(z>0.1) addSticker(colorValues.front, new THREE.Vector3(0, 0, stickerOffset), new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,1));
+                            if(z<-0.1) addSticker(colorValues.back, new THREE.Vector3(0, 0, -stickerOffset), new THREE.Vector3(0,Math.PI,0), new THREE.Vector3(0,0,-1));
+                            if(y<-0.1) addSticker(colorValues.down, new THREE.Vector3(0, -stickerOffset, 0), new THREE.Vector3(Math.PI/2,0,0), new THREE.Vector3(0,-1,0));
+                            
+                            // تعديل: إحاطة محتويات الوجه العلوي بنفس شرط stickersVisible
+                            if(y > 0.1) {
+                                const baseShape = createRoundedSquareShape(cubeSize*0.96, stickerRadius);
+                                const baseGeo = new THREE.ExtrudeGeometry(baseShape, extrudeSettings);
+                                const baseSticker = new THREE.Mesh(baseGeo, new THREE.MeshBasicMaterial({ color: 0xE8DCC8 }));
+                                baseSticker.rotation.set(-Math.PI/2, 0, 0); baseSticker.position.set(0, stickerOffset + inwardOffset - 0.003, 0); baseSticker.castShadow = true; group.add(baseSticker);
+                                
+                                const innerShape = createRoundedSquareShape(cubeSize*0.86, stickerRadius*0.9);
+                                const innerGeo = new THREE.ExtrudeGeometry(innerShape, { steps: 1, depth: 0.02, bevelEnabled: false });
+                                const innerSurface = new THREE.Mesh(innerGeo, new THREE.MeshBasicMaterial({ color: 0xFFF8DC }));
+                                innerSurface.rotation.set(-Math.PI/2, 0, 0); innerSurface.position.set(0, stickerOffset + inwardOffset + 0.002, 0); group.add(innerSurface);
+                                
+                                let textIndex;
+                                if (x < 0 && z < 0) textIndex = 1; else if (x > 0 && z < 0) textIndex = 0;
+                                else if (x < 0 && z > 0) textIndex = 3; else textIndex = 2;
+                                const textPanel = createTopTextPanel(currentTopTexts[textIndex], 0.72);
+                                textPanel.position.set(0, stickerOffset + 0.018, 0); textPanel.rotation.set(-Math.PI/2, 0, 0); group.add(textPanel);
+                            }
+                        }
+                        group.position.set(x*offset, y*offset, z*offset); scene.add(group); cubies.push(group);
+                    }
+                }
+            }
+        }
+        
+        function buildInnerCube() { if (innerCubeMesh) scene.remove(innerCubeMesh); innerCubeMesh = createInnerCube(0.85); scene.add(innerCubeMesh); }
+        function updateTopTexts(newTexts) { currentTopTexts = [...newTexts]; buildOuterCube(); }
+        function rebuildAll() { buildOuterCube(); buildInnerCube(); }
+        rebuildAll();
+
+        document.getElementById('toggleStickersBtn').addEventListener('click', () => {
+            stickersVisible = !stickersVisible;
+            document.getElementById('toggleStickersBtn').textContent = stickersVisible ? '👁️ إخفاء الملصقات' : '👁️ إظهار الملصقات';
+            rebuildAll();
+        });
+        
+        const textsInput = document.getElementById('textsInput');
+        document.getElementById('applyTextsBtn').addEventListener('click', () => {
+            const newTexts = parseInputTexts(textsInput.value.trim());
+            updateTopTexts(newTexts);
+            textsInput.value = newTexts.join('،');
+        });
+        textsInput.addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('applyTextsBtn').click(); });
+        
+        document.getElementById('undoBtn').addEventListener('click', undo);
+        document.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', e => { e.preventDefault(); performMove(btn.dataset.move, true); }));
+        document.querySelector('[data-action="reset"]').addEventListener('click', resetCube);
+        document.querySelector('[data-action="scramble"]').addEventListener('click', scramble);
+        document.querySelector('[data-action="solve"]').addEventListener('click', solve);
+        
+        window.addEventListener('keydown', e => {
+            if (isAnimating) return;
+            const k = e.key.toUpperCase(), s = e.shiftKey; let move = null;
+            if (k==='U') move = s ? "U'" : "U"; else if (k==='D') move = s ? "D'" : "D";
+            else if (k==='L') move = s ? "L'" : "L"; else if (k==='R') move = s ? "R'" : "R";
+            else if (k==='F') move = s ? "F'" : "F"; else if (k==='B') move = s ? "B'" : "B";
+            else if (k===' ') { scramble(); e.preventDefault(); }
+            else if (k==='Z' && (e.ctrlKey || e.metaKey)) { undo(); e.preventDefault(); }
+            if (move) { performMove(move, true); e.preventDefault(); }
+        });
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            if (isAnimating && moveGroup) {
+                animProgress += 0.045;
+                if (animProgress >= 1.0) {
+                    moveGroup.rotation.set(rotationAxis.x * targetRotation, rotationAxis.y * targetRotation, rotationAxis.z * targetRotation);
+                    finalizeMove();
+                } else {
+                    const ang = targetRotation * (1 - Math.pow(1 - animProgress, 2));
+                    moveGroup.rotation.set(rotationAxis.x * ang, rotationAxis.y * ang, rotationAxis.z * ang);
+                }
+            }
+            controls.update();
+            stars.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    </script>
+</body>
+</html>
